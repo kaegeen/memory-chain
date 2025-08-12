@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Memory Chain</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-center mb-6">Memory Chain</h1>
+    
+    <div class="flex gap-2 mb-4">
+      <input id="memoryText" type="text" placeholder="Add a memory..." class="flex-1 border rounded px-3 py-1">
+      <button id="addMemory" class="bg-blue-600 text-white px-4 py-1 rounded">Add</button>
+    </div>
+
+    <div id="memoryBoard" class="grid grid-cols-3 gap-4"></div>
+  </div>
+
+  <script>
+    let memories = JSON.parse(localStorage.getItem("memories")) || [];
+
+    function renderMemories() {
+      const board = document.getElementById("memoryBoard");
+      board.innerHTML = "";
+      memories.forEach((m, i) => {
+        const card = document.createElement("div");
+        card.className = "bg-white border rounded shadow p-3";
+        card.innerHTML = `
+          <p class="mb-2">${m.text}</p>
+          <button class="bg-green-500 text-white px-2 py-1 rounded link-btn" data-index="${i}">Link</button>
+        `;
+        board.appendChild(card);
+      });
+    }
+
+    document.getElementById("addMemory").onclick = () => {
+      const text = document.getElementById("memoryText").value.trim();
+      if (!text) return;
+      memories.push({ text, links: [] });
+      localStorage.setItem("memories", JSON.stringify(memories));
+      document.getElementById("memoryText").value = "";
+      renderMemories();
+    };
+
+    document.addEventListener("click", e => {
+      if (e.target.classList.contains("link-btn")) {
+        const idx = parseInt(e.target.dataset.index);
+        const target = prompt("Enter memory number to link to:");
+        if (target && !isNaN(target) && memories[target]) {
+          memories[idx].links.push(parseInt(target));
+          localStorage.setItem("memories", JSON.stringify(memories));
+          alert(`Linked memory ${idx} to memory ${target}`);
+        }
+      }
+    });
+
+    renderMemories();
+  </script>
+</body>
+</html>
